@@ -1,0 +1,10 @@
+@model List<Listing>
+<section class="hero">
+<div><small><svg width="16" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 22S4 14 4 9a8 8 0 1116 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg> Borås, Sweden</small>
+<h1>Second chances<br>for <em>textiles.</em></h1>
+<p>Find surplus fabrics and one-of-a-kind creations from local suppliers and designers.</p>
+<div class="row"><a class="btn lime" href="/Materials">Shop materials &nbsp; <i class="arrow" aria-hidden="true"></i></a><a class="btn outline" href="/Creations">Explore creations &nbsp; <i class="arrow" aria-hidden="true"></i></a></div></div>
+<aside><img src="/atelier.jpg" alt="Tailor cutting deep green fabric in a sunlit studio"></aside>
+</section>
+<div class="row spread"><h2>Latest finds</h2><div class="tabs"><button class="active" data-filter="All">All</button><button data-filter="Material">Materials</button><button data-filter="Creation">Creations</button></div></div>
+<partial name="_Cards" model="Model"/>

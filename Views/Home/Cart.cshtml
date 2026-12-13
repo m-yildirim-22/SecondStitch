@@ -1,0 +1,27 @@
+@model Basket
+<h1>Your cart</h1>
+@if(Model.Rows.Count==0){<p>Your cart is empty.</p><a class="btn" href="/Creations">Browse creations</a>}
+else{
+@foreach(var p in Model.Rows){
+var l=p.Listing;
+<form method="post" asp-action="Pick" asp-route-id="@l.Id" class="row panel">
+<a href="/Item/@l.Id">@l.Title · @l.Owner.Name</a> @l.Price SEK / @l.Unit · @l.Stock available · @l.Delivery
+<label>Quantity<input name="quantity" type="number" value="@p.Quantity" min="@l.Minimum" max="@l.Stock"></label>
+<button>Update</button><b>@(p.Quantity*l.Price) SEK</b></form>
+<form method="post" asp-action="Pick" asp-route-id="@l.Id"><button>Remove @l.Title</button></form>
+}
+@foreach(var group in Model.Rows.GroupBy(p=>p.Listing.OwnerId)){
+var part=new Basket(group.ToList(),Market);
+<p><b>@part.Rows.First().Listing.Owner.Name</b> · @part.Total SEK including @part.Fees SEK fee · @(part.Total-part.Fees) SEK to seller</p>
+}
+<h2>You pay @Model.Total SEK</h2>
+<p>Includes @Model.Fees SEK in platform fees. Sellers receive @(Model.Total-Model.Fees) SEK. One order per seller, one delivery method for all. Shipping included.</p>
+@if(Model.Methods.Any()){
+<form method="post" asp-action="Pay" class="stack panel">
+<input type="hidden" name="token" value="@Model.Token">
+<label>Delivery<select name="method">@foreach(var m in Model.Methods){<option>@m</option>}</select></label>
+<label>Recipient and address (required for shipping)<textarea name="address" required="@(Model.Methods.First()=="Shipping")"></textarea></label>
+<label>Demo payment only · no real charge<select name="fail"><option value="false">Approve</option><option value="true">Simulate failure</option></select></label>
+<button>Place demo order</button></form>
+}else{<p>Delivery methods conflict. Remove items to check out separately.</p>}
+}

@@ -1,0 +1,55 @@
+@model Studio
+@{var u=Model.User;var admin=u.Role=="Admin";var designer=u.Role=="Designer";}
+<small>@u.Role · @u.Name</small>
+<h1>@(designer?"My Studio":"Dashboard")</h1>
+@if(!admin){
+<details class="panel"><summary>Edit profile</summary>
+<form method="post" asp-action="UpdateProfile" class="stack">
+<label>Name<input name="name" value="@u.Name" required></label>
+<label>Biography<textarea name="bio">@u.Bio</textarea></label>
+@if(designer){<label>Student declaration · institution (leave blank if not a student)<input name="institution" value="@u.Institution"></label>}
+<button>Update profile</button></form></details>
+}
+@if(u.Role=="Material Seller"){
+<section class="panel"><h3>Annual membership · @Market.AnnualSEK SEK</h3>
+Development assumption · annual cycle starts @u.Joined.ToString("dd MMM") · no billing
+<h3>@Contest.Local(DateTime.UtcNow).Year activity</h3><pre>@Model.Report.Summary</pre>
+<form action="/Annual" method="get" class="row"><label>Year<input type="number" name="year" value="@Contest.Local(DateTime.UtcNow).Year" required></label><button>Download activity report</button></form></section>
+}
+@if(admin){
+<h2>Accounts</h2>
+@foreach(var a in Model.Accounts.Where(a=>a.Role!="Admin")){
+<form method="post" asp-action="Moderate" asp-route-id="@a.Id" class="row panel">@a.Name · @a.Role · @a.Institution
+<button name="kind" value="Account">@(a.Suspended?"Restore":"Suspend")</button>
+@if(a.Institution!=null){<button name="kind" value="Student">@(a.Verified?"Revoke eligibility":"Verify student")</button>}</form>
+}}
+@if(u.Role!="Buyer"){
+<h2>@(designer?"Portfolio & listings":"Listings")</h2>
+@if(!admin){<a class="btn" href="/Edit">+ New listing</a> <a href="/Profile/@u.Id">Public profile <i class="arrow" aria-hidden="true"></i></a>}
+@foreach(var l in Model.Listings){
+<div class="row panel"><a href="/Item/@l.Id">@l.Title</a> · @l.Status · @l.Stock @l.Unit <a class="btn" href="/Edit/@l.Id">Edit</a>
+@if(admin){<form method="post" asp-action="Moderate" asp-route-id="@l.Id"><button name="kind" value="Listing">@(l.Hidden?"Restore":"Suspend")</button></form>}</div>
+}}
+@if(designer||admin){
+<h2>Competition entries</h2>
+@if(designer){<p>@(u.Eligible?"Verified student":"Declare your institution under Edit profile for admin verification.")</p>}
+<a class="btn" href="/Challenges">@(admin?"Manage competitions":"Browse competitions")</a>
+@foreach(var e in Model.Entries){
+<div class="panel">#@e.ContestId · @e.Title · @(e.Approved?"Approved":"Hidden")<p>@e.Story</p>
+@if(admin){@foreach(var photo in e.Photos.Split(',')){<img style="max-width:160px" src="@photo" alt="@e.Title">}
+<form method="post" asp-action="Moderate" asp-route-id="@e.Id"><button name="kind" value="Entry">@(e.Approved?"Hide":"Approve")</button></form>}</div>
+}}
+<h2>Orders</h2>
+@if(!Model.Orders.Any()){<p>No orders yet.</p>}
+@foreach(var o in Model.Orders){
+<section class="panel"><h3>#@o.Id · @(admin?"Order":o.Seller==u.Id?"Sale":"Purchase") · @o.Status</h3>
+@foreach(var i in o.Items){<p>@i.Title × @i.Quantity @i.Unit at @i.Price SEK
+@if(!admin&&o.Method=="Collection"&&o.Status!="Cancelled"){<span> · @i.Instructions</span>}</p>}
+<p>Customer @o.Total SEK · Platform @o.Fees SEK · Seller @(o.Total-o.Fees) SEK</p>
+Demo payment #@o.Payment.Id · @o.Payment.Status · @o.Method @if(!admin){@o.Address}
+@if(!admin&&o.Status is "Placed" or "Ready" or "Shipped"){
+<form method="post" asp-action="Move" asp-route-id="@o.Id" class="row">
+@if(o.Seller==u.Id||o.Next=="Completed"){<button name="step" value="@o.Next">Mark @o.Next</button>}
+@if(o.Status=="Placed"){<button name="step" value="Cancel">Cancel & refund</button>}</form>}
+</section>}
+@if(designer||u.Role=="Buyer"){<h2>Saved items</h2><partial name="_Cards" model="Model.Saved"/>}

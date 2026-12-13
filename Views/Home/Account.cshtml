@@ -1,0 +1,15 @@
+@model bool
+@{var title=Model?"Register":"Sign in";}
+<form class="stack panel narrow" method="post">
+<h1>@title</h1>
+@if(Model){
+<label>Name or business<input name="Name" required autocomplete="name"></label>
+@foreach(var role in new[]{"Buyer","Designer","Material Seller"}){
+<label class="choice"><input required type="radio" name="Role" value="@role"><b>@role</b> · @(role=="Buyer"?"Shop finished pieces":role=="Designer"?"Source, create and sell":"List surplus textiles")</label>
+}}
+<label>Email<input name="Email" type="email" required autocomplete="email"></label>
+<label>Password<input name="Password" required type="password" autocomplete="@(Model?"new-password":"current-password")"></label>
+@if(Model){<span>8+ characters with uppercase, lowercase, a number and a symbol.</span>}
+<button>@title</button>
+@if(!Model){<a href="/Register">Create an account <i class="arrow" aria-hidden="true"></i></a>}
+</form>
