@@ -1,0 +1,4 @@
+@model List<Listing>
+@{Member person=ViewBag.Person;}
+<small>@person.Role · Borås</small><h1>@person.Name</h1><p>@person.Bio</p>
+<partial name="_Cards" model="Model"/>

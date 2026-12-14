@@ -1,0 +1,39 @@
+@model Details
+<form method="post" class="stack panel narrow" enctype="multipart/form-data">
+<h2>@(ViewBag.Raw?"Material":"Creation") details</h2>
+<input type="hidden" name="version" value="@ViewBag.Version">
+<label>Title<input asp-for="Title" required></label>
+<label>Description<textarea asp-for="Description" required></textarea></label>
+<label>JPEG or PNG · up to five, 5 MB each. Include defects or before &amp; after. New photos replace all.
+<input type="file" name="photos" accept="image/jpeg,image/png" multiple required="@ViewBag.New"></label>
+<label>Usable dimensions with unit or garment size<input asp-for="Size" required></label>
+@if(ViewBag.Raw){
+<label>Category<select asp-for="Category">@foreach(var s in Details.Categories){<option>@s</option>}</select></label>
+<p>Enter “Unknown” for uncertain specifications.</p>
+<label>Fabric type<input asp-for="Materials" required></label>
+<label>Fiber composition (e.g. 80% cotton, 20% linen)<input asp-for="Composition" required></label>
+<label>Composition evidence<select asp-for="Evidence"><option>Unknown</option><option>Label</option><option>Supplier declaration</option></select></label>
+<label>Color and pattern<input asp-for="Color" required></label>
+<label>Weight g/m² if known<input asp-for="Gsm" min="1"></label>
+<label>Condition, defects and usable area<textarea asp-for="Condition" required></textarea></label>
+<label>Origin<input asp-for="Origin" required></label>
+<label>Treatments or finishes<input asp-for="Finish" list="finishes" required><datalist id="finishes"><option>Unknown</option></datalist></label>
+<label>Selling unit<select asp-for="Unit"><option>m</option><option>kg</option><option>lot</option><option>piece</option></select></label>
+<label>Minimum order<input asp-for="Minimum" min="1"></label>
+<label class="choice"><input asp-for="Declared" required>I have described the condition, defects and suitability for reuse honestly. This is no certification or chemical safety guarantee.</label>
+}else{
+<label>Category<input asp-for="Category" required></label>
+<label>Materials used, including external sources<textarea asp-for="Materials" required></textarea></label>
+<label>Upcycling process<textarea asp-for="Process" required></textarea></label>
+<label>Optional source material listing number<input asp-for="SourceId"></label>
+}
+<label>Care instructions<input asp-for="Care" required="@(!ViewBag.Raw)"></label>
+<label>Quantity<input asp-for="Stock" min="0"></label>
+<label>SEK per unit or lot (0 for portfolio)<input asp-for="Price" type="number" step=".01" min="0"></label>
+<label>Public collection area<input asp-for="Location" required></label>
+<label>Delivery<select asp-for="Delivery"><option>Both</option><option>Collection</option><option>Shipping</option></select></label>
+<label>Private pickup instructions<input asp-for="Pickup" list="campus"></label>
+@if(!string.IsNullOrEmpty(ViewBag.Campus)){<datalist id="campus"><option>@ViewBag.Campus</option></datalist>}
+<label>Status<select asp-for="State"><option>Draft</option><option>Published</option>@if(!ViewBag.Raw){<option>Portfolio</option>}<option>Archived</option></select></label>
+<button>Save listing</button>
+</form>

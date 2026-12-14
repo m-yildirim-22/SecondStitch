@@ -1,0 +1,11 @@
+@model List<Listing>
+@{Search f=ViewBag.Filter;}
+<h1>@(ViewBag.Raw?"Materials":"Designer creations")</h1>
+<form class="filters panel" method="get">
+<label>Search<input name="q" value="@f.Q" placeholder="Fabric, color, title…"></label>
+<label>Category<input name="category" value="@f.Category"></label>
+<label>Size<input name="size" value="@f.Size"></label>
+<label>@(ViewBag.Raw?"Supplier":"Designer")<input name="designer" value="@f.Designer"></label>
+<label>Max SEK<input type="number" step=".01" name="max" value="@f.Max"></label>
+<label>Sort<select name="sort"><option>Newest</option><option value="Low" selected="@(f.Sort=="Low")">Price ↑</option><option value="High" selected="@(f.Sort=="High")">Price ↓</option></select></label><button>Apply</button></form>
+<partial name="_Cards" model="Model"/>

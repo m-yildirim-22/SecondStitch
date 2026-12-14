@@ -1,0 +1,35 @@
+@model List<Contest>
+@{Member? me=ViewBag.Me;List<Listing> projects=ViewBag.Projects;var admin=me?.Role=="Admin";}
+<h1>Competitions</h1>
+@if(me==null){<a class="btn" href="/Login?returnUrl=/Challenges">Sign in to enter or vote</a>}
+<p>Verified student designers only. Submit one public project with its photos. No purchase required. One vote per account per competition, no self-votes. Most valid votes wins, ties go to the earliest submitted eligible entry. All public deadlines use Stockholm time.</p>
+@if(admin){<a class="btn" href="/Manage">New competition</a>}
+@foreach(var c in Model){
+var phase=c.Phase(DateTime.UtcNow);
+var entries=Competitions.PublicEntries(c,phase=="Results");
+<section class="panel">
+<small>#@c.Id · @phase</small><h2>@c.Title</h2><h3>@c.Theme</h3><p>@c.Description @c.Rules</p>
+<p>Prize · @c.Prize</p>
+<p>Submissions · @Contest.Local(c.Open).ToString("dd MMM yyyy HH:mm") – @Contest.Local(c.Close).ToString("dd MMM yyyy HH:mm")<br>
+Voting · @Contest.Local(c.Start).ToString("dd MMM yyyy HH:mm") – @Contest.Local(c.End).ToString("dd MMM yyyy HH:mm")</p>
+@if(admin){<a class="btn" href="/Manage/@c.Id">Edit competition</a>}
+@if(phase=="Submissions"&&me?.Eligible==true&&!c.Entries.Any(e=>e.Designer==me.Id)){
+@if(projects.Count==0){<a href="/Edit">Create your first project <i class="arrow" aria-hidden="true"></i></a>}
+else{
+<form asp-action="Enter" asp-route-id="@c.Id" method="post" class="stack">
+<label>Project<select name="project">@foreach(var l in projects){<option value="@l.Id">@l.Title</option>}</select></label>
+<label>Material story<textarea name="story" required></textarea></label><button>Submit for approval</button></form>
+}}
+@if(phase=="Voting"&&me!=null&&c.Entries.Any(e=>e.Votes.Any(v=>v.VoterId==me.Id))){<p>Your vote is in.</p>}
+@if(entries.Count==0){<p>No approved entries yet.</p>}
+<div class="grid">
+@foreach(var e in entries){
+<article>@foreach(var image in e.Photos.Split(',')){<img src="@image" alt="@e.Title">}
+<h3>@e.Title</h3><p>@e.Story</p>
+@if(e.Listing.Visible){<a href="/Item/@e.ListingId">Project <i class="arrow" aria-hidden="true"></i></a>}
+@if(phase=="Results"){<b>@(e==entries.First()?"Winner · ":"")@Competitions.Score(e) votes</b>}
+@if(phase=="Voting"&&me!=null&&me.Id!=e.Designer&&!c.Entries.Any(i=>i.Votes.Any(v=>v.VoterId==me.Id))){
+<form asp-action="Vote" asp-route-id="@e.Id" method="post"><button>Vote</button></form>}
+</article>
+}
+</div></section>}

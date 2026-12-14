@@ -1,0 +1,14 @@
+@model Contest
+<form method="post" class="stack narrow panel">
+<h2>Competition · UTC</h2>
+<input asp-for="Id" type="hidden">
+<label>Title<input asp-for="Title" required></label>
+<label>Theme<input asp-for="Theme" required></label>
+<label>Description<textarea asp-for="Description" required></textarea></label>
+<label>Eligibility and submission rules<textarea asp-for="Rules" required></textarea></label>
+<label>Prize<input asp-for="Prize" required></label>
+<label>Submissions open UTC<input asp-for="Open" type="datetime-local" required></label>
+<label>Submissions close UTC<input asp-for="Close" type="datetime-local" required></label>
+<label>Voting opens UTC<input asp-for="Start" type="datetime-local" required></label>
+<label>Voting closes UTC<input asp-for="End" type="datetime-local" required></label>
+<button>Save competition</button></form>
