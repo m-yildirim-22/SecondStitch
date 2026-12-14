@@ -1,0 +1,4 @@
+@model List<Member>
+<h1>Designers</h1>
+@foreach(var u in Model){<a class="panel" href="/Profile/@u.Id"><h3>@u.Name <i class="arrow" aria-hidden="true"></i></h3>@u.Bio</a>}
+@if(!Model.Any()){<p>No designers yet.</p>}
