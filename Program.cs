@@ -2,7 +2,15 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Globalization;
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 var b = WebApplication.CreateBuilder(args);
-b.Services.AddDbContext<Store>(o => o.UseSqlite(b.Configuration["Database"] ?? "Data Source=stitch.db"));
+if (Environment.GetEnvironmentVariable("RENDER") == "true" && !b.Environment.IsProduction())
+    throw new InvalidOperationException("Render requires the Production environment.");
+b.ConfigureStorage();
+if (Environment.GetEnvironmentVariable("PORT") is string port)
+{
+    if (!int.TryParse(port, out var number) || number is < 1 or > 65535)
+        throw new InvalidOperationException("Invalid PORT.");
+    b.WebHost.UseUrls($"http://0.0.0.0:{number}");
+}
 b.Services.AddIdentity<Member, IdentityRole>(o =>
 {
     o.Password.RequiredLength = 8;
@@ -37,9 +45,11 @@ using (var scope = app.Services.CreateScope())
     sp.GetRequiredService<Store>().Database.Migrate();
     var roles = sp.GetRequiredService<RoleManager<IdentityRole>>();
     foreach (var role in new[] { "Admin", "Material Seller", "Designer", "Buyer" })
-    if (!await roles.RoleExistsAsync(role) && !(await roles.CreateAsync(new(role))).Succeeded)
-        throw new InvalidOperationException("Role initialization failed.");
-    if (app.Environment.IsDevelopment())
+    {
+        if (!await roles.RoleExistsAsync(role) && !(await roles.CreateAsync(new(role))).Succeeded)
+            throw new InvalidOperationException("Role initialization failed.");
+    }
+    if (app.Environment.IsDevelopment() && sp.GetRequiredService<Store>().Database.IsSqlite())
         await Seed.Run(sp);
 }
 app.UseExceptionHandler("/Error");
@@ -48,5 +58,6 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGet("/healthz", () => Results.Ok("ready"));
 app.MapControllerRoute("default", "{action=Index}/{id?}", new { controller = "Home" });
 app.Run();

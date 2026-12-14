@@ -145,9 +145,9 @@ public class Competitions(Store db)
         return (closed ? entries.OrderByDescending(Score).ThenBy(e => e.Id) : entries.OrderBy(e => e.Id)).ToList();
     }
 }
-public static class Photos
+public sealed class Photos(IPhotoStorage storage)
 {
-    public static string Store(List<IFormFile> files)
+    public async Task<string> StoreAsync(List<IFormFile> files, CancellationToken cancellation)
     {
         if (files.Count is < 1 or > 5)
             throw new Rule("Choose one to five photos.");
@@ -162,10 +162,7 @@ public static class Photos
                 throw new Rule("Use JPEG or PNG up to 16 megapixels.");
             using var pixels = SKBitmap.Decode(codec) ?? throw new Rule("Unreadable image.");
             using var data = pixels.Encode(SKEncodedImageFormat.Jpeg, 88);
-            var path = $"/uploads/{Guid.NewGuid():N}.jpg";
-            Directory.CreateDirectory("wwwroot/uploads");
-            File.WriteAllBytes("wwwroot" + path, data.ToArray());
-            names.Add(path);
+            names.Add(await storage.SaveAsync($"{Guid.NewGuid():N}.jpg", data.ToArray(), cancellation));
         }
         return string.Join(",", names);
     }

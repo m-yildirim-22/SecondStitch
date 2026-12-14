@@ -2,3 +2,7 @@ bin/
 obj/
 *.db*
 wwwroot/uploads/
+.env
+.env.*
+*.pem
+*.pfx

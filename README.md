@@ -2,6 +2,10 @@
 
 A local textile marketplace for Borås, Sweden. Designers source surplus textiles, share portfolio projects and sell finished pieces. Buyers can shop creations and vote in student competitions. The development listings, photographs, businesses, schools, prizes and people are fictional. Sample photographs are AI-generated.
 
+## Render Free and Supabase Free
+
+See [deployment instructions](DEPLOY.md) for Docker, PostgreSQL, ASP.NET Core Identity and Supabase Storage. Production requires environment variables.
+
 ## Run locally
 
 Use the .NET 10 SDK (tested with 10.0.405 on Linux x64), a writable working directory and access to NuGet on first restore. No separate database server, payment credentials, Node installation or cloud services are needed. From the repository root in Bash run
@@ -50,9 +54,9 @@ Identity roles are initialized in every environment. Demo users, listings and ti
 ASP.NET Core MVC and Razor on .NET 10 use Identity EntityFrameworkCore, EF Core SQLite, EF Design and the local dotnet-ef tool at 10.0.16. SkiaSharp and its Linux native assets are 3.119.1. Tests use xUnit 2.9.3 and Microsoft.NET.Test.Sdk 17.14.1. Exact references are in the project files and tool manifest.
 
 - `Program.cs` configures Identity, five-failure login lockout, request verification, cookies, services and automatic migrations.
-- `Domain.cs` defines the Identity member, listing specifications, inventory, order snapshots, entry and vote models. Store maps them to SQLite. Public profiles live on members. Listings share a schema with different material and creation validation. A portfolio project is a creation in Portfolio state. Sold out is derived from stock and minimum quantity. Selection rows separate shopping carts and favorites.
+- `Domain.cs` defines the Identity member, listing specifications, inventory, order snapshots, entry and vote models. Store maps them to SQLite locally. PostgresStore adds a private schema and persistent Data Protection keys for hosting. Public profiles live on members. Listings share a schema with different material and creation validation. A portfolio project is a creation in Portfolio state. Sold out is derived from stock and minimum quantity. Selection rows separate shopping carts and favorites.
 - `HomeController.cs` handles MVC routes, credentials, role checks and ownership. Only Buyer, Designer and Material Seller can register. The role field is assigned alongside Identity membership and cannot be changed through profile forms. Guests have read-only public access. Buyers purchase creations, designers can also purchase materials, and neither can purchase their own items. Material Sellers publish only materials. Owners and admins can edit or archive. Admins moderate and review orders without seeing private shipping or pickup details.
-- `Services.cs` provides Checkout, the demo IPaymentService, Market fee calculations, Competitions, Report and Photos. Uploads are decoded and re-encoded as random JPEG filenames under wwwroot/uploads. Upload only public images. Up to five files, each up to 5 MB and 16 megapixels. Replacement photos overwrite the listing's selection while old files stay available for entry snapshots.
+- `Services.cs` provides Checkout, the demo IPaymentService, Market fee calculations, Competitions, Report and Photos. Uploads are decoded and re-encoded as random JPEG filenames under wwwroot/uploads locally or in a public Supabase Storage bucket in production. Upload only public images. Up to five files, each up to 5 MB and 16 megapixels. Replacement photos overwrite the listing's selection while old files stay available for entry snapshots.
 - `Views` uses a shared layout and reusable listing grid. CSS and JavaScript live in wwwroot. The database holds all marketplace state.
 
 ## Money, inventory and reporting
@@ -81,11 +85,12 @@ The database enforces one entry per designer and one vote per account per compet
 ```bash
 dotnet build -c Release
 dotnet test Tests/Tests.csproj
-dotnet ef migrations has-pending-model-changes
+dotnet ef migrations has-pending-model-changes --context Store
+dotnet ef migrations has-pending-model-changes --context PostgresStore
 ```
 
-Tests use isolated, migrated SQLite files and include concurrent checkout, partial refunds, permissions, stock, validation, fee rounding, reports, deadlines, eligibility, ties and voting. To add a schema change use `dotnet ef migrations add DescriptiveName`, inspect the migration and run the tests. Back up the database and uploaded files before upgrading.
+Tests use isolated, migrated SQLite files and include concurrent checkout, partial refunds, permissions, stock, validation, fee rounding, reports, deadlines, eligibility, ties and voting. To add a schema change use `dotnet ef migrations add DescriptiveName --context Store` and `dotnet ef migrations add DescriptiveName --context PostgresStore --output-dir Migrations/Postgres`, inspect the migration and run the tests. Back up the database and uploaded files before upgrading.
 
 ## Before commercial launch
 
-Replace demo payments with a provider including verified callbacks, reconciliation, payouts and refunds. Confirm membership terms and implement billing. Address taxes, returns, delivery pricing, legal review of material declarations, student verification and competition appeals. Add identity recovery, email verification, admin MFA, audit logs, abuse controls, durable protected keys, upload lifecycle management, privacy and retention policies, backups and monitoring. Move catalog filtering and pagination into indexed queries and load-test the database before scaling. Deployment, real campus arrangements and environmental impact estimates are outside this version.
+Replace demo payments with a provider including verified callbacks, reconciliation, payouts and refunds. Confirm membership terms and implement billing. Address taxes, returns, delivery pricing, legal review of material declarations, student verification and competition appeals. Add identity recovery, email verification, admin MFA, audit logs, abuse controls, durable protected keys, upload lifecycle management, privacy and retention policies, backups and monitoring. Move catalog filtering and pagination into indexed queries and load-test the database before scaling. Live deployment, real campus arrangements and environmental impact estimates are outside this version.
