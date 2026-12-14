@@ -158,8 +158,10 @@ public class Vote
     public string VoterId { get; set; } = "";
     public Member Voter { get; set; } = null!;
 }
-public class Store(DbContextOptions<Store> options) : IdentityDbContext<Member>(options)
+public class Store : IdentityDbContext<Member>
 {
+    public Store(DbContextOptions<Store> options) : base(options) { }
+    protected Store(DbContextOptions options) : base(options) { }
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<Selection> Picks => Set<Selection>();
     public DbSet<Order> Orders => Set<Order>();

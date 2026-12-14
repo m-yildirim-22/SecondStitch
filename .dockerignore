@@ -1,0 +1,13 @@
+**
+!Stitch.csproj
+!*.cs
+!appsettings.json
+!Migrations/
+!Migrations/**
+!Views/
+!Views/**
+!wwwroot/
+!wwwroot/**
+wwwroot/uploads/
+**/.env*
+**/*.db*

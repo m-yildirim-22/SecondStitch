@@ -3,7 +3,7 @@ using System.Security.Claims;
 public record Studio(Member User, List<Listing> Listings, List<Listing> Saved, List<Order> Orders, List<Entry> Entries, List<Member> Accounts, Report Report);
 public record Search(string? Q, string? Category, string? Size, string? Designer, decimal? Max, string? Sort);
 public record Credentials([EmailAddress] string Email, string Password, string? Name, string? Role);
-public class HomeController(Store db, UserManager<Member> users, SignInManager<Member> login, Checkout checkout, Competitions competitions, Market market) : Controller
+public class HomeController(Store db, UserManager<Member> users, SignInManager<Member> login, Checkout checkout, Competitions competitions, Market market, Photos images) : Controller
 {
     string Uid => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
     Member Me => db.Users.Single(u => u.Id == Uid);
@@ -132,7 +132,7 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
         return View(l);
     }
     [Authorize(Roles = "Designer,Material Seller,Admin"), HttpPost, RequestSizeLimit(26000000)]
-    public IActionResult Edit(int id, Details input, Guid version, List<IFormFile> photos)
+    public async Task<IActionResult> Edit(int id, Details input, Guid version, List<IFormFile> photos)
     {
         var l = Editable(id);
         if (!ModelState.IsValid)
@@ -147,7 +147,7 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
             db.Add(l);
         db.Entry(l).CurrentValues.SetValues(input);
         if (photos.Count > 0 || id == 0)
-            l.Photos = Photos.Store(photos);
+            l.Photos = await images.StoreAsync(photos, HttpContext.RequestAborted);
         l.Version = Guid.NewGuid();
         db.SaveChanges();
         return Redirect("/Studio");
@@ -263,6 +263,11 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
     {
         if (!ModelState.IsValid || !(c.Open < c.Close && c.Close <= c.Start && c.Start < c.End))
             return ProblemView("Complete fields in chronological order.");
+        // datetime-local sends the administrator's UTC wall clock without a time zone.
+        c.Open = DateTime.SpecifyKind(c.Open, DateTimeKind.Utc);
+        c.Close = DateTime.SpecifyKind(c.Close, DateTimeKind.Utc);
+        c.Start = DateTime.SpecifyKind(c.Start, DateTimeKind.Utc);
+        c.End = DateTime.SpecifyKind(c.End, DateTimeKind.Utc);
         if (c.Id == 0)
             db.Add(c);
         else
