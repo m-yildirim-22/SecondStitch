@@ -50,7 +50,18 @@ using (var scope = app.Services.CreateScope())
             throw new InvalidOperationException("Role initialization failed.");
     }
     if (app.Configuration.GetValue<bool>("SeedDemoData"))
-        await Seed.Run(sp, Environment.GetEnvironmentVariable("DEMO_PASSWORD"));
+    {
+        try
+        {
+            await Seed.Run(sp, Environment.GetEnvironmentVariable("DEMO_PASSWORD"));
+            app.Logger.LogInformation("Demo data initialization completed.");
+        }
+        catch (DemoIdentityException error)
+        {
+            // The seed transaction has rolled back. Existing marketplace data is still usable.
+            app.Logger.LogError("Demo initialization rolled back. {Reason}", error.Message);
+        }
+    }
 }
 app.UseExceptionHandler("/Error");
 app.UseStatusCodePagesWithReExecute("/Error", "?code={0}");

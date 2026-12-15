@@ -45,6 +45,8 @@ Ersetze die Platzhalter durch die Werte unter **Connect**. Npgsql erwartet das t
 3. Melde dich über **Sign in** mit `buyer@stitch.test` und diesem Passwort an. Prüfe **Designer Creations** und **Competitions → Borås Remade**. Die weiteren Konten stehen in der [Anmeldetabelle](README.md#optional-presentation-data). Bereits vorhandene Demo-Konten behalten ihr Passwort. Nutze nur erfundene Adressen.
 4. Setze nach erfolgreicher Einrichtung `SeedDemoData` auf `false` und entferne `DEMO_PASSWORD` in derselben Änderung. Die Inhalte bleiben in PostgreSQL und die Konten bleiben nutzbar. Zum Sperren der Konten die Administration verwenden. Das Abschalten des Seeds entfernt keine Daten.
 
+Wenn die Demo trotz **Live** fehlt, suche in den Render-Logs nach `Demo initialization rolled back`. Bei einer Identity-Ablehnung bleibt die Website erreichbar. Der gesamte Demo-Durchlauf wird zurückgerollt. Die Meldung nennt den Schritt und die Fehlercodes. Bei `PasswordRequiresUpper` fehlt ein Großbuchstabe von A bis Z, bei `PasswordRequiresNonAlphanumeric` ein Sonderzeichen. Korrigiere in diesem Fall `DEMO_PASSWORD` und starte mit aktiviertem Seed erneut. Bei `role assignment` prüfe die Rollenzuweisung.
+
 Die Abstimmung läuft ab dem ersten Einrichten 180 Tage. Der Seed erzeugt weder Stimmen noch Bestellungen. Die Bilder liegen statisch im Docker-Image. Für die Demo ist keine Änderung am Supabase-Bucket nötig.
 
 ## Tests und Migrationen

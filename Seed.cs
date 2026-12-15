@@ -1,3 +1,6 @@
+public sealed class DemoIdentityException(string alias, string operation, IdentityResult failure)
+    : Exception($"Demo account {alias} failed during {operation} ({string.Join(", ", failure.Errors.Select(e => e.Code))}).");
+
 public static class Seed
 {
     const string Showcase = "boras-remade";
@@ -45,8 +48,11 @@ public static class Seed
                 Verified = role == "Designer", Institution = role == "Designer" ? "West Loom School (fictional)" : null
             };
             var result = await users.CreateAsync(member, password);
-            if (!result.Succeeded || !(await users.AddToRoleAsync(member, role)).Succeeded)
-                throw new InvalidOperationException($"Could not create demo account {alias}. Check password requirements and email conflicts.");
+            if (!result.Succeeded)
+                throw new DemoIdentityException(alias, "account creation", result);
+            var assignment = await users.AddToRoleAsync(member, role);
+            if (!assignment.Succeeded)
+                throw new DemoIdentityException(alias, "role assignment", assignment);
             return member;
         }
 
