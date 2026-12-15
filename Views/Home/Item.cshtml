@@ -20,5 +20,5 @@
 <p>@l.Composition · Evidence: @l.Evidence</p><p>@l.Color · @(l.Gsm?.ToString()??"Unknown") g/m²</p>
 <p>Origin: @l.Origin<br>Condition: @l.Condition<br>Finish: @l.Finish</p>
 <p>Seller declaration only. No laboratory certification or chemical safety guarantee. Buyers handle disassembly. SecondStitch does not clean, sort or warehouse materials.</p>
-}else{<p>@l.Process</p>@if(ViewBag.Source){<a href="/Item/@l.SourceId">Original material <i class="arrow" aria-hidden="true"></i></a>}}
+}else{<p>@l.Process</p>@if(ViewBag.Source is Listing { Visible: true } source){<a href="/Item/@source.Id">Original material · @source.Title <i class="arrow" aria-hidden="true"></i></a>}}
 <p>Care: @(l.Care??"Unknown")</p></div></section></div>

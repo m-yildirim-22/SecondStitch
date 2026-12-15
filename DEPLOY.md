@@ -34,9 +34,18 @@ Ersetze die Platzhalter durch die Werte unter **Connect**. Npgsql erwartet das t
 
 - Render stellt `PORT` bereit. Die App bindet diesen Port und wendet ausstehende Migrationen vor dem Start an. Bei fehlender Produktionskonfiguration bricht sie ab. Es gibt keinen automatischen Wechsel auf SQLite.
 - Prüfe nach dem Deployment `/healthz` (HTTP 200), registriere ein Konto und lade ein öffentliches Testbild hoch. Starte den Dienst erneut und prüfe Anmeldung, Angebot und Bild. Verwende bei jedem Deployment dasselbe Supabase-Projekt und denselben Bucket. Der Health Check prüft den Prozess, keine laufende Storage-Verbindung.
-- Die Produktionsdatenbank startet leer und ohne Demo-Nutzer. Für einen ersten Administrator ein kontrolliertes Konto registrieren und über ein vertrauenswürdiges Identity-Verwaltungstool sowohl seine Identity-Rolle als auch `Member.Role` auf Admin setzen und den Security Stamp erneuern. Es gibt keine öffentliche Admin-Registrierung.
+- Standardmäßig werden keine Demo-Nutzer angelegt. Für einen ersten Administrator ein kontrolliertes Konto registrieren und über ein vertrauenswürdiges Identity-Verwaltungstool sowohl seine Identity-Rolle als auch `Member.Role` auf Admin setzen und den Security Stamp erneuern. Es gibt keine öffentliche Admin-Registrierung.
 - Bestehende lokale SQLite-Inhalte und Bilder werden nicht automatisch importiert. Für Bestandsdaten ist ein separater Import inklusive Zuordnung der Bild-URLs nötig. Vor Schemaänderungen Datenbank und Storage separat sichern. Data-Protection-Schlüssel sind in PostgreSQL ohne zusätzliche anwendungsseitige Verschlüsselung gespeichert. Datenbankzugriff und Sicherungen entsprechend schützen.
 - Render Free kann bei Inaktivität schlafen, Supabase Free kann Projekte pausieren und hat Speicherlimits. Ein pausiertes Projekt vor dem Neustart reaktivieren. Die App behält Demo-Zahlungen bei. Es werden keine echten Zahlungen ausgelöst.
+
+## 4. Optionale Präsentation
+
+1. Sobald die Version mit Demo-Seed auf Render verfügbar ist, öffne **Web Service → Environment**. Behalte `ASPNETCORE_ENVIRONMENT=Production` und alle bisherigen Supabase-Werte bei.
+2. Setze `SeedDemoData` auf `true` und `DEMO_PASSWORD` auf ein eigenes, zufälliges Passwort mit mindestens acht Zeichen, Groß- und Kleinbuchstaben, Zahl und Sonderzeichen. Speichere beide Werte zusammen und starte den Dienst neu. Halte das Passwort privat.
+3. Melde dich über **Sign in** mit `buyer@stitch.test` und diesem Passwort an. Prüfe **Designer Creations** und **Competitions → Borås Remade**. Die weiteren Konten stehen in der [Anmeldetabelle](README.md#optional-presentation-data). Bereits vorhandene Demo-Konten behalten ihr Passwort. Nutze nur erfundene Adressen.
+4. Setze nach erfolgreicher Einrichtung `SeedDemoData` auf `false` und entferne `DEMO_PASSWORD` in derselben Änderung. Die Inhalte bleiben in PostgreSQL und die Konten bleiben nutzbar. Zum Sperren der Konten die Administration verwenden. Das Abschalten des Seeds entfernt keine Daten.
+
+Die Abstimmung läuft ab dem ersten Einrichten 180 Tage. Der Seed erzeugt weder Stimmen noch Bestellungen. Die Bilder liegen statisch im Docker-Image. Für die Demo ist keine Änderung am Supabase-Bucket nötig.
 
 ## Tests und Migrationen
 

@@ -1,6 +1,6 @@
 @model Studio
 @{var u=Model.User;var admin=u.Role=="Admin";var designer=u.Role=="Designer";}
-<small>@u.Role · @u.Name</small>
+<small>@u.Role · @u.Name @(u.DemoKey!=null?"· Demo account":"")</small>
 <h1>@(designer?"My Studio":"Dashboard")</h1>
 @if(!admin){
 <details class="panel"><summary>Edit profile</summary>

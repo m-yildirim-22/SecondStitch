@@ -7,8 +7,8 @@
 @foreach(var c in Model){
 var phase=c.Phase(DateTime.UtcNow);
 var entries=Competitions.PublicEntries(c,phase=="Results");
-<section class="panel">
-<small>#@c.Id · @phase</small><h2>@c.Title</h2><h3>@c.Theme</h3><p>@c.Description @c.Rules</p>
+<section class="panel" id="contest-@c.Id">
+<small>#@c.Id · @phase @(c.DemoKey != null ? "· Demo" : "")</small><h2>@c.Title</h2><h3>@c.Theme</h3><p>@c.Description @c.Rules</p>
 <p>Prize · @c.Prize</p>
 <p>Submissions · @Contest.Local(c.Open).ToString("dd MMM yyyy HH:mm") – @Contest.Local(c.Close).ToString("dd MMM yyyy HH:mm")<br>
 Voting · @Contest.Local(c.Start).ToString("dd MMM yyyy HH:mm") – @Contest.Local(c.End).ToString("dd MMM yyyy HH:mm")</p>
@@ -24,8 +24,8 @@ else{
 @if(entries.Count==0){<p>No approved entries yet.</p>}
 <div class="grid">
 @foreach(var e in entries){
-<article>@foreach(var image in e.Photos.Split(',')){<img src="@image" alt="@e.Title">}
-<h3>@e.Title</h3><p>@e.Story</p>
+<article>@foreach(var image in e.Photos.Split(',')){<img loading="lazy" src="@image" alt="@e.Title">}
+<h3>@e.Title</h3><a href="/Profile/@e.Designer">@e.Listing.Owner.Name</a><p>@e.Story</p>
 @if(e.Listing.Visible){<a href="/Item/@e.ListingId">Project <i class="arrow" aria-hidden="true"></i></a>}
 @if(phase=="Results"){<b>@(e==entries.First()?"Winner · ":"")@Competitions.Score(e) votes</b>}
 @if(phase=="Voting"&&me!=null&&me.Id!=e.Designer&&!c.Entries.Any(i=>i.Votes.Any(v=>v.VoterId==me.Id))){

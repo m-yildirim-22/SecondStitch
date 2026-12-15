@@ -25,6 +25,9 @@ namespace Stitch.Migrations
                     b.Property<DateTime>("Close")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DemoKey")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -55,6 +58,9 @@ namespace Stitch.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DemoKey")
+                        .IsUnique();
 
                     b.ToTable("Contests");
                 });
@@ -127,6 +133,9 @@ namespace Stitch.Migrations
 
                     b.Property<string>("Delivery")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DemoKey")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
@@ -210,6 +219,9 @@ namespace Stitch.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DemoKey")
+                        .IsUnique();
+
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Listings");
@@ -228,6 +240,9 @@ namespace Stitch.Migrations
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DemoKey")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
@@ -291,6 +306,9 @@ namespace Stitch.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DemoKey")
+                        .IsUnique();
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");

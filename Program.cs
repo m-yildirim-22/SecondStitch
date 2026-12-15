@@ -49,8 +49,8 @@ using (var scope = app.Services.CreateScope())
         if (!await roles.RoleExistsAsync(role) && !(await roles.CreateAsync(new(role))).Succeeded)
             throw new InvalidOperationException("Role initialization failed.");
     }
-    if (app.Environment.IsDevelopment() && sp.GetRequiredService<Store>().Database.IsSqlite())
-        await Seed.Run(sp);
+    if (app.Configuration.GetValue<bool>("SeedDemoData"))
+        await Seed.Run(sp, Environment.GetEnvironmentVariable("DEMO_PASSWORD"));
 }
 app.UseExceptionHandler("/Error");
 app.UseStatusCodePagesWithReExecute("/Error", "?code={0}");
