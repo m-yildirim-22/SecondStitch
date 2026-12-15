@@ -36,6 +36,24 @@ public sealed class DemoSeedTests : IDisposable
     }
 
     [Fact]
+    public async Task IdentityRejectionReportsCodesWithoutLeakingThePassword()
+    {
+        var weak = Guid.NewGuid().ToString("N");
+        using (var scope = provider.CreateScope())
+        {
+            var error = await Assert.ThrowsAsync<DemoIdentityException>(() => Seed.Run(scope.ServiceProvider, weak));
+            Assert.Contains("account creation", error.Message);
+            Assert.Contains("PasswordRequiresUpper", error.Message);
+            Assert.Contains("PasswordRequiresNonAlphanumeric", error.Message);
+            Assert.DoesNotContain(weak, error.ToString());
+        }
+        using var check = provider.CreateScope();
+        Assert.Empty(check.ServiceProvider.GetRequiredService<Store>().Users);
+        await Run();
+        Assert.Equal(5, check.ServiceProvider.GetRequiredService<Store>().Users.Count());
+    }
+
+    [Fact]
     public async Task ReseedingPreservesVoteOrderStockAndDeadline()
     {
         await Run();
