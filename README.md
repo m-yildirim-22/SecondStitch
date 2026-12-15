@@ -1,6 +1,6 @@
 # SecondStitch
 
-A local textile marketplace for Borås, Sweden. Designers source surplus textiles, share portfolio projects and sell finished pieces. Buyers can shop creations and vote in student competitions. The development listings, photographs, businesses, schools, prizes and people are fictional. Sample photographs are AI-generated.
+A local textile marketplace for Borås, Sweden. Designers source surplus textiles, share portfolio projects and sell finished pieces. Buyers can shop creations and vote in student competitions. The demo listings, photographs, businesses, schools, prizes and people are fictional. Sample photographs are AI-generated.
 
 ## Render Free and Supabase Free
 
@@ -24,29 +24,36 @@ cd /workspace/SecondStitch
 export HOME=/workspace/dev DOTNET_ROOT=/workspace/dotnet PATH="/workspace/dotnet:$PATH"
 ```
 
-This workspace's first database was initialized with a random password stored in the private file `/workspace/dev/secondstitch-password` outside the repository. On a **fresh** installation either set `DEMO_PASSWORD` in your environment before first start or use the random password printed once during development seeding. A supplied password needs at least eight characters with uppercase, lowercase, a digit and a symbol. Never reuse a real password. The seed does not reset existing users.
+## Optional presentation data
 
-| Development login | Access |
-|---|---|
-| lea@stitch.test, ava@stitch.test | Verified student designers |
-| buyer@stitch.test | Buyer |
-| seller@stitch.test | Material Seller |
-| admin@stitch.test | Administrator |
-
-SQLite migrations run at startup. The connection defaults to `Data Source=stitch.db`. Use a new filename to try an isolated demo without overwriting existing orders, for example
+The default is off. To start a separate local SQLite presentation in Bash or zsh, enter a private demo password at the hidden prompt. Use at least eight characters with uppercase, lowercase, a digit and a symbol. Never reuse a real password.
 
 ```bash
-Database="Data Source=trial.db" ASPNETCORE_ENVIRONMENT=Development dotnet run
+read -rs DEMO_PASSWORD
+export DEMO_PASSWORD
+SeedDemoData=true Database="Data Source=trial.db" ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile --urls http://127.0.0.1:5000
 ```
 
-Identity roles are initialized in every environment. Demo users, listings and time-relative competitions are inserted only in Development when the users table is empty. Outside Development, provision the first administrator separately through trusted Identity tooling. Use HTTPS outside local development.
+Sign in with the email below and the password supplied at creation. Use only fictional contact details. Keep access private because each shared account can see its own orders and change its data. Stop with Ctrl+C and run `unset DEMO_PASSWORD`. On later runs use the same database with the seed off. SQLite defaults to `stitch.db` if you omit `Database`.
+
+| Demo login | Profile | Access |
+|---|---|---|
+| lea@stitch.test | Lea Berg | Verified student designer |
+| ava@stitch.test | Ava Holm | Verified student designer |
+| seller@stitch.test | Väv Studio | Material Seller |
+| repair@stitch.test | Nål & Fjäll | Material Seller |
+| buyer@stitch.test | Sam Lind | Buyer |
+
+Migrations and role setup run on startup. With `SeedDemoData=true`, `Seed.cs` uses Identity and a database transaction to add missing fixtures. A missing password stops startup. Unique demo keys and the per-designer entry constraint prevent duplicates. Existing demo passwords, inventory, votes and orders survive restarts. Recognized legacy SQLite fixtures keep their IDs. If a normal account occupies an email, the demo uses an address such as `lea.demo@stitch.test`. No admin account is created. Provision an administrator separately through trusted Identity tooling. Older local fixtures could share a password with an administrator. Keep those credentials private and use a separate database for shared demonstrations.
+
+`DemoCatalog.cs` links six materials to four products and two portfolio studies. The twelve AI-generated WebPs in `wwwroot/demo` total 644,902 bytes. They ship with the application and require no runtime conversion or Storage writes. Borås Remade opens for voting on initialization with two approved entries and no votes. It ends 180 days later. A restart never extends the deadline. Admins can adjust the closing date. See [Render setup](DEPLOY.md) for Production.
 
 ## Try it
 
 1. As Lea, open Materials and add linen to the cart. Choose collection or provide a shipping address. Simulate a declined payment, then approve it. Inspect the purchase in My Studio.
 2. As the seller, mark the sale ready for collection and then completed. Download this year's activity report. For a cancellation test, cancel a separate order while still placed.
 3. As a designer, create a listing with a JPEG or PNG and select Portfolio or Published. For an external source, describe it in Materials used. A material listing number is optional. A portfolio project needs no price. As a buyer, save or order a published piece.
-4. As a verified designer, submit a public project in the open competition. As admin, approve the entry in Dashboard. Use the separate voting competition to try voting. The admin can edit dates in UTC. Public deadlines use Europe/Stockholm.
+4. As Sam, open Competitions and vote once in Borås Remade. For new submissions, an administrator must create a separate competition with an open submission window and approve the submitted projects. The admin can edit dates in UTC. Public deadlines use Europe/Stockholm.
 5. For a new student account, register as Designer and enter an institution under Edit profile. An admin verifies the declaration. Changing the institution clears verification.
 
 ## Stack and responsibilities

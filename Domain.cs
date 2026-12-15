@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 
 public class Member : IdentityUser
 {
+    public string? DemoKey { get; set; }
     public string Name { get; set; } = "";
     public string Role { get; set; } = "";
     public string? Bio { get; set; }
@@ -65,6 +66,7 @@ public class Details
 }
 public class Listing : Details
 {
+    public string? DemoKey { get; set; }
     public int Id { get; set; }
     public string OwnerId { get; set; } = "";
     public Member Owner { get; set; } = null!;
@@ -123,6 +125,7 @@ public class OrderItem
 }
 public class Contest
 {
+    public string? DemoKey { get; set; }
     public int Id { get; set; }
     public string Title { get; set; } = "";
     public string Theme { get; set; } = "";
@@ -169,6 +172,9 @@ public class Store : IdentityDbContext<Member>
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
+        b.Entity<Member>().HasIndex(x => x.DemoKey).IsUnique();
+        b.Entity<Listing>().HasIndex(x => x.DemoKey).IsUnique();
+        b.Entity<Contest>().HasIndex(x => x.DemoKey).IsUnique();
         b.Entity<Listing>().Navigation(l => l.Owner).AutoInclude();
         b.Entity<Selection>().Navigation(p => p.Listing).AutoInclude();
         b.Entity<Order>().Navigation(o => o.Payment).AutoInclude();

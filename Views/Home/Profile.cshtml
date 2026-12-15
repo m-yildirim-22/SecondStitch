@@ -1,4 +1,23 @@
-@model List<Listing>
-@{Member person=ViewBag.Person;}
-<small>@person.Role · Borås</small><h1>@person.Name</h1><p>@person.Bio</p>
-<partial name="_Cards" model="Model"/>
+@model PublicProfile
+<small>@Model.Person.Role · Borås @(Model.Person.DemoKey != null ? "· Demo profile" : "")</small>
+<h1>@Model.Person.Name</h1>
+<p>@Model.Person.Bio</p>
+<h2>@(Model.Person.Role == "Designer" ? "Portfolio" : "Materials")</h2>
+<partial name="_Cards" model="Model.Listings"/>
+@if (Model.Entries.Count > 0)
+{
+    <h2>Competition entries</h2>
+    <div class="grid">
+    @foreach (var row in Model.Entries)
+    {
+        <article>
+            <a href="/Challenges#contest-@row.ContestId">
+                <div class="pic"><img loading="lazy" src="@row.Entry.Photos.Split(',')[0]" alt="@row.Entry.Title"></div>
+                <h3>@row.Entry.Title</h3>
+                @row.ContestTitle <i class="arrow" aria-hidden="true"></i>
+            </a>
+            <p>@row.Entry.Story</p>
+        </article>
+    }
+    </div>
+}

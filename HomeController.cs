@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
+public record ProfileEntry(int ContestId, string ContestTitle, Entry Entry);
+public record PublicProfile(Member Person, List<Listing> Listings, List<ProfileEntry> Entries);
 public record Studio(Member User, List<Listing> Listings, List<Listing> Saved, List<Order> Orders, List<Entry> Entries, List<Member> Accounts, Report Report);
 public record Search(string? Q, string? Category, string? Size, string? Designer, decimal? Max, string? Sort);
 public record Credentials([EmailAddress] string Email, string Password, string? Name, string? Role);
@@ -80,8 +82,15 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
         var u = db.Users.SingleOrDefault(u => u.Id == id && !u.Suspended && (u.Role == "Designer" || u.Role == "Material Seller"));
         if (u == null)
             return NotFound();
-        ViewBag.Person = u;
-        return View(Catalog().Where(l => l.OwnerId == id).ToList());
+        var listings = db.Listings.Where(l => l.OwnerId == id).OrderByDescending(l => l.Id)
+            .AsEnumerable().Where(l => l.Visible).ToList();
+        var entries = (from entry in db.Set<Entry>().Include(e => e.Listing)
+                       join contest in db.Contests on entry.ContestId equals contest.Id
+                       where entry.Designer == id && entry.Approved
+                       orderby contest.Open descending
+                       select new ProfileEntry(contest.Id, contest.Title, entry))
+            .AsEnumerable().Where(row => row.Entry.Public).ToList();
+        return View(new PublicProfile(u, listings, entries));
     }
     public IActionResult Item(int id)
     {
@@ -89,7 +98,7 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
         if (l == null || !l.Visible && !(Uid != "" && Me.CanEdit(l)))
             return NotFound();
         ViewBag.Saved = db.Picks.Any(p => p.Saved && p.UserId == Uid && p.ListingId == id);
-        ViewBag.Source = l.SourceId != null && Catalog().Any(s => s.Id == l.SourceId);
+        ViewBag.Source = l.SourceId is int source ? db.Listings.SingleOrDefault(s => s.Id == source && s.Material) : null;
         return View(l);
     }
     [Authorize, HttpPost]
@@ -275,6 +284,7 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
             var old = db.Contests.Single(x => x.Id == c.Id);
             if (old.Start <= DateTime.UtcNow && (c.Start > DateTime.UtcNow || c.Close > DateTime.UtcNow))
                 throw new Rule("Cannot reopen submissions after voting.");
+            c.DemoKey = old.DemoKey;
             db.Entry(old).CurrentValues.SetValues(c);
         }
         db.SaveChanges();

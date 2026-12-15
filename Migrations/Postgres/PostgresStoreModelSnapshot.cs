@@ -33,6 +33,9 @@ namespace Stitch.Migrations.Postgres
                     b.Property<DateTime>("Close")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DemoKey")
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
@@ -63,6 +66,9 @@ namespace Stitch.Migrations.Postgres
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DemoKey")
+                        .IsUnique();
 
                     b.ToTable("Contests", "secondstitch");
                 });
@@ -139,6 +145,9 @@ namespace Stitch.Migrations.Postgres
 
                     b.Property<string>("Delivery")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DemoKey")
                         .HasColumnType("text");
 
                     b.Property<string>("Description")
@@ -222,6 +231,9 @@ namespace Stitch.Migrations.Postgres
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DemoKey")
+                        .IsUnique();
+
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Listings", "secondstitch");
@@ -240,6 +252,9 @@ namespace Stitch.Migrations.Postgres
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DemoKey")
                         .HasColumnType("text");
 
                     b.Property<string>("Email")
@@ -303,6 +318,9 @@ namespace Stitch.Migrations.Postgres
                         .HasColumnType("boolean");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DemoKey")
+                        .IsUnique();
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");

@@ -1,5 +1,8 @@
 @model Basket
 <h1>Your cart</h1>
+@if(ViewBag.Me is Member { DemoKey: not null } || Model.Rows.Any(r => r.Listing.Sample)){
+    <p>Demo · Use fictional contact details only. No goods will be shipped.</p>
+}
 @if(Model.Rows.Count==0){<p>Your cart is empty.</p><a class="btn" href="/Creations">Browse creations</a>}
 else{
 @foreach(var p in Model.Rows){
