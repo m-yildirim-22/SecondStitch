@@ -45,6 +45,28 @@ public class MarketplaceTests : IDisposable
         Assert.NotNull(fabric.Error(true));
     }
     [Fact]
+    public void PublishedClothingRequiresDamageDetailsEvenWhenCompositionIsUnknown()
+    {
+        fabric.Category = Details.Clothing;
+        fabric.Size = "L";
+        fabric.Composition = fabric.Evidence = "Unknown";
+        fabric.GarmentType = "Jacket";
+        fabric.Condition = "Broken zip";
+        fabric.DamageLocation = "Centre front";
+        fabric.UsableParts = "Back and sleeves";
+        Assert.Null(fabric.Error(true));
+        foreach (var field in new[] { nameof(Details.Condition), nameof(Details.GarmentType),
+            nameof(Details.Size), nameof(Details.DamageLocation), nameof(Details.UsableParts) })
+        {
+            var property = typeof(Details).GetProperty(field)!;
+            var value = property.GetValue(fabric);
+            property.SetValue(fabric, " ");
+            Assert.NotNull(fabric.Error(true));
+            property.SetValue(fabric, value);
+        }
+    }
+
+    [Fact]
     public void Rounding()
     {
         Assert.Equal(.63m, market.Fee(12.50m, true));

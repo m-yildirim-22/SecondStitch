@@ -22,7 +22,11 @@ public class Member : IdentityUser
 }
 public class Details
 {
-    public static readonly string[] Categories = ["Fabric remnant", "Roll end", "Sample yardage", "Offcut", "Garment for disassembly", "Other"];
+    // Retain the original category key so existing garments remain searchable and editable.
+    public const string Clothing = "Garment for disassembly";
+    public static string CategoryLabel(string category) =>
+        category == Clothing ? "Clothing for Upcycling" : category;
+    public static readonly string[] Categories = ["Fabric remnant", "Roll end", "Sample yardage", "Offcut", Clothing, "Other"];
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
     public string Category { get; set; } = "";
@@ -35,6 +39,9 @@ public class Details
     public string? Evidence { get; set; }
     public string? Color { get; set; }
     public int? Gsm { get; set; }
+    public string? GarmentType { get; set; }
+    public string? DamageLocation { get; set; }
+    public string? UsableParts { get; set; }
     public string? Condition { get; set; }
     public string? Origin { get; set; }
     public string? Finish { get; set; }
@@ -55,6 +62,9 @@ public class Details
             return string.IsNullOrWhiteSpace(Process) || string.IsNullOrWhiteSpace(Care) || Unit != "piece" || Minimum != 1 ? "Describe your process and care instructions." : null;
         if (State == "Portfolio" || !Categories.Contains(Category) || !Declared || Unit is not ("piece" or "lot" or "m" or "kg") || Gsm <= 0 || Evidence is not ("Label" or "Supplier declaration" or "Unknown") || new[] { Composition, Color, Condition, Origin, Finish }.Any(string.IsNullOrWhiteSpace))
             return "Complete material specifications and declaration. Use Unknown if unsure.";
+        if (Category == Clothing && State == "Published" &&
+            new[] { GarmentType, Size, DamageLocation, UsableParts }.Any(string.IsNullOrWhiteSpace))
+            return "Describe the garment type, size, damage location and usable parts before publishing.";
         if (Composition!.Contains('%'))
         {
             var matches = Regex.Matches(Composition, @"(?<![\d.,+\-])[0-9]{1,3}(?:\.[0-9]{1,2})?(?=\s*%)");
@@ -75,6 +85,7 @@ public class Listing : Details
     public bool Sample { get; set; }
     public string Photos { get; set; } = "";
     [ConcurrencyCheck] public Guid Version { get; set; } = Guid.NewGuid();
+    public string CategoryName => Material ? CategoryLabel(Category) : Category;
     public bool Visible => !Hidden && !Owner.Suspended && State is "Published" or "Portfolio";
     public string Status => Hidden ? "Suspended" : State == "Portfolio" ? "Portfolio only" : State == "Published" ? (Stock < Minimum ? "Sold out" : "Available to buy") : State;
     public bool Available => Visible && State == "Published" && Stock >= Minimum;

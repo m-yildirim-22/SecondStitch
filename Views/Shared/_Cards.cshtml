@@ -5,7 +5,7 @@
 var kind=l.Material?"Material":"Creation";
 <article data-kind="@kind"><a href="/Item/@l.Id"><div class="pic"><img loading="lazy" src="@l.Photos.Split(',')[0]" alt="@l.Title"><span>@kind</span></div>
 <h3>@l.Title</h3></a>
-<a href="/Profile/@l.OwnerId">@l.Owner.Name</a> · @l.Category
+<a href="/Profile/@l.OwnerId">@l.Owner.Name</a> · @l.CategoryName
 <p>@if(l.State!="Portfolio"){<b>@l.Price.ToString("0.##") SEK / @l.Unit</b>} @if(!l.Available){@l.Status}</p>
 @if(l.Sample){<small>Demo sample</small>}</article>
 }

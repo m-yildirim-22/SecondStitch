@@ -66,9 +66,15 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
     IActionResult Browse(Search input, bool material)
     {
         ViewBag.Raw = material;
+        if (material && input.Category == Details.Clothing)
+            input = input with { Category = Details.CategoryLabel(Details.Clothing) };
         ViewBag.Filter = input;
         bool Has(string value, string? term) => value.Contains(term ?? "", StringComparison.OrdinalIgnoreCase);
-        var rows = Catalog().Where(l => l.Material == material && l.State == "Published" && Has($"{l.Title} {l.Description} {l.Color} {l.Materials} {l.Composition}", input.Q) && Has(l.Category, input.Category) && Has(l.Size, input.Size) && Has(l.Owner.Name, input.Designer) && (input.Max == null || l.Price <= input.Max));
+        var rows = Catalog().Where(l => l.Material == material && l.State == "Published"
+            && Has($"{l.Title} {l.Description} {l.Color} {l.Materials} {l.Composition} {l.CategoryName} " +
+                   $"{l.GarmentType} {l.Condition} {l.DamageLocation} {l.UsableParts}", input.Q)
+            && Has(l.CategoryName, input.Category) && Has(l.Size, input.Size)
+            && Has(l.Owner.Name, input.Designer) && (input.Max == null || l.Price <= input.Max));
         return View("Browse", (input.Sort switch
         {
             "Low" => rows.OrderBy(l => l.Price),
@@ -148,6 +154,8 @@ public class HomeController(Store db, UserManager<Member> users, SignInManager<M
             return ProblemView("Check required fields and numeric values.");
         if (id != 0 && version != l.Version)
             throw new Rule("Listing changed. Reload before editing.");
+        if (!l.Material || input.Category != Details.Clothing)
+            input.GarmentType = input.DamageLocation = input.UsableParts = null;
         if (input.Error(l.Material) is string error)
             return ProblemView(error);
         if (input.SourceId != null && (l.Material || !Catalog().Any(s => s.Material && s.Id == input.SourceId)))

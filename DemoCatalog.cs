@@ -63,6 +63,15 @@ internal static class DemoCatalog
             "Dense upholstery felt that holds its shape without hemming. Try it for woven containers or tablet sleeves.",
             "Unused. One chalk line on the reverse and slight shade variation.", "Cuttings from acoustic wall panels");
 
+        Fabric("jeans", repair, "Denim Jeans with Knee Holes", Details.Clothing, "Denim", "100% cotton",
+            "Medium blue, faded", 340, "W32 / L32", 1, "piece", 65,
+            "One pair of straight-leg jeans for disassembly. Cut panels for a small bag or keep the pockets for patchwork.",
+            "Washed and worn, with two frayed horizontal holes.", "Secondhand workwear");
+        var jeans = catalog["jeans"];
+        jeans.GarmentType = "Jeans";
+        jeans.DamageLocation = "Front of both knees, one hole per leg.";
+        jeans.UsableParts = "Back leg panels, upper thighs, lower legs, pockets and waistband are intact.";
+
         Piece("vest", lea, "Fold study no. 3", "Draping study", "Sample size S", 0, "Oat linen remnants",
             "A sleeveless toile exploring how much volume a single fold can hold.",
             "I pinned two table linen ends directly onto the form and tucked the spare width into the neckline.", "Hand wash cold");
