@@ -140,6 +140,9 @@ namespace Stitch.Migrations.Postgres
                     b.Property<string>("Condition")
                         .HasColumnType("text");
 
+                    b.Property<string>("DamageLocation")
+                        .HasColumnType("text");
+
                     b.Property<bool>("Declared")
                         .HasColumnType("boolean");
 
@@ -158,6 +161,9 @@ namespace Stitch.Migrations.Postgres
                         .HasColumnType("text");
 
                     b.Property<string>("Finish")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GarmentType")
                         .HasColumnType("text");
 
                     b.Property<int?>("Gsm")
@@ -223,6 +229,9 @@ namespace Stitch.Migrations.Postgres
 
                     b.Property<string>("Unit")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UsableParts")
                         .HasColumnType("text");
 
                     b.Property<Guid>("Version")

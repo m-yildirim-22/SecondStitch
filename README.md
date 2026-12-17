@@ -46,7 +46,13 @@ Sign in with the email below and the password supplied at creation. Use only fic
 
 Migrations and role setup run on startup. With `SeedDemoData=true`, `Seed.cs` uses Identity and a database transaction to add missing fixtures. A missing password stops startup. Unique demo keys and the per-designer entry constraint prevent duplicates. Existing demo passwords, inventory, votes and orders survive restarts. Recognized legacy SQLite fixtures keep their IDs. If a normal account occupies an email, the demo uses an address such as `lea.demo@stitch.test`. No admin account is created. Provision an administrator separately through trusted Identity tooling. Older local fixtures could share a password with an administrator. Keep those credentials private and use a separate database for shared demonstrations.
 
-`DemoCatalog.cs` links six materials to four products and two portfolio studies. The twelve AI-generated WebPs in `wwwroot/demo` total 644,902 bytes. They ship with the application and require no runtime conversion or Storage writes. Borås Remade opens for voting on initialization with two approved entries and no votes. It ends 180 days later. A restart never extends the deadline. Admins can adjust the closing date. See [Render setup](DEPLOY.md) for Production.
+`DemoCatalog.cs` includes seven materials, four products and two portfolio studies. The thirteen AI-generated WebPs in `wwwroot/demo` total 691,726 bytes. They ship with the application and require no runtime conversion or Storage writes. Borås Remade opens for voting on initialization with two approved entries and no votes. It ends 180 days later. A restart never extends the deadline. Admins can adjust the closing date. See [Render setup](DEPLOY.md) for Production.
+
+## Clothing for Upcycling
+
+As a Material Seller, open Dashboard → New listing and select Clothing for Upcycling. Include an overview and close-ups (up to five JPEG/PNG files in total), size, garment type, condition and damage, damage location and usable parts. Use Unknown for uncertain composition and evidence. Set the selling unit to piece for a single garment, enter stock and price in SEK, confirm the declaration and select Published. The existing Garment for disassembly category key is preserved. Earlier listings keep their condition notes and need the extra details when saved as published.
+
+Designers can filter Materials by Clothing for Upcycling. The opt-in demo adds Denim Jeans with Knee Holes for 65 SEK. On existing installations, run the seed again with the same configuration. It preserves stock, including sold-out items.
 
 ## Try it
 

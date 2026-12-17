@@ -128,6 +128,9 @@ namespace Stitch.Migrations
                     b.Property<string>("Condition")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DamageLocation")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("Declared")
                         .HasColumnType("INTEGER");
 
@@ -146,6 +149,9 @@ namespace Stitch.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Finish")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GarmentType")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("Gsm")
@@ -211,6 +217,9 @@ namespace Stitch.Migrations
 
                     b.Property<string>("Unit")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UsableParts")
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("Version")

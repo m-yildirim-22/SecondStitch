@@ -1,7 +1,7 @@
 @model Listing
 @{var l=Model;Member? me=ViewBag.Me;}
 <div class="split"><div>@foreach(var image in l.Photos.Split(',')){<img src="@image" alt="@l.Title">}</div>
-<section><small>@l.Status · @l.Category #@l.Id @(l.Sample?"· Demo sample":"")</small>
+<section><small>@l.Status · @l.CategoryName #@l.Id @(l.Sample?"· Demo sample":"")</small>
 <h1>@l.Title</h1><a href="/Profile/@l.OwnerId">By @l.Owner.Name <i class="arrow" aria-hidden="true"></i></a>
 <p>@l.Description</p>
 @if(l.State!="Portfolio"){
@@ -18,7 +18,16 @@
 <div class="panel"><h3>Material story</h3><p>@l.Materials · @l.Size</p>
 @if(l.Material){
 <p>@l.Composition · Evidence: @l.Evidence</p><p>@l.Color · @(l.Gsm?.ToString()??"Unknown") g/m²</p>
-<p>Origin: @l.Origin<br>Condition: @l.Condition<br>Finish: @l.Finish</p>
+<p>Origin: @l.Origin<br>Finish: @l.Finish</p>
+@if(l.Category == Details.Clothing){
+    <h3>Condition and reuse</h3>
+    @if(l.GarmentType != null){<p><b>Garment</b> · @l.GarmentType</p>}
+    <p><b>Condition and damage</b> · @l.Condition</p>
+    @if(l.DamageLocation != null){<p><b>Damage location</b> · @l.DamageLocation</p>}
+    @if(l.UsableParts != null){<p><b>Usable parts</b> · @l.UsableParts</p>}
+}else{
+    <p>Condition: @l.Condition</p>
+}
 <p>Seller declaration only. No laboratory certification or chemical safety guarantee. Buyers handle disassembly. SecondStitch does not clean, sort or warehouse materials.</p>
 }else{<p>@l.Process</p>@if(ViewBag.Source is Listing { Visible: true } source){<a href="/Item/@source.Id">Original material · @source.Title <i class="arrow" aria-hidden="true"></i></a>}}
 <p>Care: @(l.Care??"Unknown")</p></div></section></div>

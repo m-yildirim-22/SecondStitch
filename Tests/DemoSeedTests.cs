@@ -54,6 +54,32 @@ public sealed class DemoSeedTests : IDisposable
     }
 
     [Fact]
+    public async Task UpcyclingJeansAreMaterialAndSellOnce()
+    {
+        await Run();
+        using var scope = provider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<Store>();
+        var jeans = db.Listings.Single(l => l.DemoKey == "jeans");
+        var designer = db.Users.Single(u => u.DemoKey == "lea");
+        Assert.True(jeans.Material && jeans.Sample && jeans.Available);
+        Assert.Equal("Clothing for Upcycling", jeans.CategoryName);
+        Assert.Equal("Material Seller", jeans.Owner.Role);
+        Assert.False(db.Users.Single(u => u.Role == "Buyer").CanBuy(jeans));
+        Assert.Contains("knees", jeans.DamageLocation);
+        Assert.Contains("pockets", jeans.UsableParts);
+        db.Add(new Selection { Listing = jeans, UserId = designer.Id, Quantity = 1 });
+        db.SaveChanges();
+        var checkout = new Checkout(db, new Market { MaterialRate = .05m, CreationRate = .15m }, new DemoPayment());
+        Assert.True(checkout.Place(designer, checkout.Get(designer.Id).Token, "Collection", null, false));
+        var order = db.Orders.Single();
+        Assert.Equal(65m, order.Total);
+        Assert.Equal(3.25m, order.Fees);
+        await Run();
+        db.ChangeTracker.Clear();
+        Assert.Equal("Sold out", db.Listings.Single(l => l.DemoKey == "jeans").Status);
+    }
+
+    [Fact]
     public async Task ReseedingPreservesVoteOrderStockAndDeadline()
     {
         await Run();
@@ -65,8 +91,8 @@ public sealed class DemoSeedTests : IDisposable
         Assert.Equal(2, users.Count(u => u.Role == "Material Seller"));
         var buyer = users.Single(u => u.Role == "Buyer");
         var listings = db.Listings.ToList();
-        Assert.Equal(12, listings.Count);
-        Assert.Equal(6, listings.Count(l => l.Material && l.Available));
+        Assert.Equal(13, listings.Count);
+        Assert.Equal(7, listings.Count(l => l.Material && l.Available));
         Assert.All(listings, l => { Assert.True(l.Sample); Assert.Null(l.Error(l.Material)); });
         foreach (var designer in users.Where(u => u.Eligible))
         {
@@ -94,7 +120,7 @@ public sealed class DemoSeedTests : IDisposable
         await Run();
         db.ChangeTracker.Clear();
         Assert.Equal(5, db.Users.Count());
-        Assert.Equal(12, db.Listings.Count());
+        Assert.Equal(13, db.Listings.Count());
         Assert.Equal(contest.End, db.Contests.Single().End);
         Assert.Equal(2, db.Set<Entry>().Count());
         Assert.Equal(buyer.Id, db.Set<Vote>().Single().VoterId);

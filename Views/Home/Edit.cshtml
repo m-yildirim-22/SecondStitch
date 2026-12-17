@@ -8,14 +8,21 @@
 <input type="file" name="photos" accept="image/jpeg,image/png" multiple required="@ViewBag.New"></label>
 <label>Usable dimensions with unit or garment size<input asp-for="Size" required></label>
 @if(ViewBag.Raw){
-<label>Category<select asp-for="Category">@foreach(var s in Details.Categories){<option>@s</option>}</select></label>
+<label>Category<select asp-for="Category" data-clothing="@Details.Clothing">@foreach(var s in Details.Categories){<option value="@s">@Details.CategoryLabel(s)</option>}</select></label>
 <p>Enter “Unknown” for uncertain specifications.</p>
 <label>Fabric type<input asp-for="Materials" required></label>
 <label>Fiber composition (e.g. 80% cotton, 20% linen)<input asp-for="Composition" required></label>
 <label>Composition evidence<select asp-for="Evidence"><option>Unknown</option><option>Label</option><option>Supplier declaration</option></select></label>
 <label>Color and pattern<input asp-for="Color" required></label>
 <label>Weight g/m² if known<input asp-for="Gsm" min="1"></label>
-<label>Condition, defects and usable area<textarea asp-for="Condition" required></textarea></label>
+<label><span id="condition-label">Condition, defects and usable area</span><textarea asp-for="Condition" required></textarea></label>
+<fieldset id="clothing-details" class="stack">
+<legend>Clothing for Upcycling</legend>
+<small>For clothing only. Include a full photo and close-ups of any damage.</small>
+<label>Garment type<input asp-for="GarmentType" placeholder="Jeans, shirt or jacket"></label>
+<label>Where is the damage?<input asp-for="DamageLocation" placeholder="Front of both knees, or None if undamaged"></label>
+<label>Which parts are still usable?<textarea asp-for="UsableParts" placeholder="Back panels, pockets and waistband"></textarea></label>
+</fieldset>
 <label>Origin<input asp-for="Origin" required></label>
 <label>Treatments or finishes<input asp-for="Finish" list="finishes" required><datalist id="finishes"><option>Unknown</option></datalist></label>
 <label>Selling unit<select asp-for="Unit"><option>m</option><option>kg</option><option>lot</option><option>piece</option></select></label>

@@ -3,7 +3,17 @@
 <h1>@(ViewBag.Raw?"Materials":"Designer creations")</h1>
 <form class="filters panel" method="get">
 <label>Search<input name="q" value="@f.Q" placeholder="Fabric, color, title…"></label>
+@if(ViewBag.Raw){
+<label>Category<select name="category">
+<option value="">All materials</option>
+@foreach(var category in Details.Categories){
+    var label = Details.CategoryLabel(category);
+    <option selected="@(label == f.Category)" value="@label">@label</option>
+}
+</select></label>
+}else{
 <label>Category<input name="category" value="@f.Category"></label>
+}
 <label>Size<input name="size" value="@f.Size"></label>
 <label>@(ViewBag.Raw?"Supplier":"Designer")<input name="designer" value="@f.Designer"></label>
 <label>Max SEK<input type="number" step=".01" name="max" value="@f.Max"></label>
